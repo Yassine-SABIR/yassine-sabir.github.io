@@ -163,6 +163,17 @@ const getNested = (object, path) => path.split('.').reduce((value, key) => value
 
 export async function initI18n() {
   const button = document.querySelector('[data-language-toggle]');
+  const initialEn = {};
+  document.querySelectorAll('[data-i18n]').forEach((element) => {
+    initialEn[element.dataset.i18n] ??= element.textContent;
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((element) => {
+    initialEn[element.dataset.i18nPlaceholder] ??= element.getAttribute('placeholder') || '';
+  });
+  document.querySelectorAll('[data-i18n-aria-label]').forEach((element) => {
+    initialEn[element.dataset.i18nAriaLabel] ??= element.getAttribute('aria-label') || '';
+  });
+
   let translations = {};
   try {
     const response = await fetch('assets/i18n/translations.json', { cache: 'no-store' });
@@ -171,7 +182,7 @@ export async function initI18n() {
     console.warn('Translations unavailable:', error);
   }
 
-  translations.en = { ...(translations.en || {}), ...customTranslations.en };
+  translations.en = { ...initialEn, ...(translations.en || {}), ...customTranslations.en };
   translations.fr = { ...(translations.fr || {}), ...customTranslations.fr };
 
   let language = localStorage.getItem(STORAGE_KEY) || (navigator.language?.startsWith('fr') ? 'fr' : 'en');
